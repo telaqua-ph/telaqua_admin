@@ -153,10 +153,11 @@ export const DASHBOARD_METRICS = {
     title: 'Revenue Received',
     match: (o) => isPaid(o) && !isCancelled(o),
   },
+  // RTO / returned COD orders will never be collected, so they are not pending.
   sales_pending_revenue: {
     title: 'Pending Revenue',
     match: (o) =>
-      isCodOrder(o) && deriveOrderConfirmationStatus(o) === 'Confirmed' && isPending(o),
+      isCodOrder(o) && deriveOrderConfirmationStatus(o) === 'Confirmed' && isPending(o) && !isRtoOrder(o),
   },
   shipments_created: {
     title: 'Shipments Created',
