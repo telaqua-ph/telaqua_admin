@@ -417,8 +417,10 @@ export async function getFarmerIntelPincodeOrders(pincode, options = {}) {
  * the order. These are not orders (nothing to ship).
  */
 /** Removes a lead from the Leads page (kept on record in the backend). */
-export async function deleteLead(leadId) {
-  await apiRequest(`/api/orders/cod-advance/unpaid/${encodeURIComponent(leadId)}`, { method: 'DELETE' });
+export async function deleteLead(leadId, leadSource = 'cod_advance') {
+  // checkout_leads and cod_advance_payments ids overlap, so the backend needs the source.
+  const source = leadSource === 'checkout_lead' ? 'checkout_lead' : 'cod_advance';
+  await apiRequest(`/api/orders/cod-advance/unpaid/${encodeURIComponent(leadId)}?source=${source}`, { method: 'DELETE' });
 }
 
 /** Leads → Confirm: partial payment received by QR; turns the lead into a COD order. */

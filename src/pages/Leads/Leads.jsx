@@ -57,7 +57,7 @@ export default function Leads() {
     setMessage('');
     try {
       if (lead.leadType === 'online') await deleteOrder(lead.orderId);
-      else await deleteLead(lead.leadId);
+      else await deleteLead(lead.leadId, lead.leadSource);
       setLeads((prev) => prev.filter((item) => item.leadId !== lead.leadId));
       setMessage(`Lead ${lead.orderNumber} deleted.`);
     } catch (err) {
