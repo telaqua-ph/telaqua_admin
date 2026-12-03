@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createManualCodOrder, createManualPrepaidOrder, validatePromoCode } from '../../services/api';
 import { Button } from '../Buttons';
 import { Modal } from '../Modal';
@@ -36,6 +36,9 @@ const PREPAID_METHODS = [
   { value: 'other', label: 'Other' },
 ];
 const PAYMENT_REFERENCE = /^[A-Za-z0-9@._\-/]{4,64}$/;
+/* Prepaid orders cost ₹300 less per unit than COD (e.g. ₹1,799 COD → ₹1,499 prepaid).
+ * Keep in sync with telaqua_mysql_backend/services/prepaidDiscount.js. */
+const PREPAID_DISCOUNT_PER_UNIT = 300;
 
 /** Today as YYYY-MM-DD in the admin's local time (latest allowed Purchased On date). */
 function todayLocal() {
@@ -55,6 +58,21 @@ export default function AddCodOrderButton({ onCreated, disabled = false, showOff
   const [promoChecking, setPromoChecking] = useState(false);
 
   const isPrepaid = allowPrepaid && form.payment_type === 'prepaid';
+  /* With a coupon, the unit price comes from the coupon; prepaid takes ₹300 off it. */
+  const prepaidOff = promo && isPrepaid
+    ? Math.min(PREPAID_DISCOUNT_PER_UNIT, Math.max(0, Number(promo.promo_price) - 1))
+    : 0;
+  const couponUnit = promo ? Number(promo.promo_price) - prepaidOff : null;
+  useEffect(() => {
+    if (couponUnit == null) return;
+    setForm((prev) => {
+      const qty = Number(prev.quantity);
+      const unit = String(couponUnit);
+      const total = Number.isFinite(qty) && qty > 0 ? String(Number((qty * couponUnit).toFixed(2))) : prev.total_amount;
+      if (prev.unit_price === unit && prev.total_amount === total) return prev;
+      return { ...prev, unit_price: unit, total_amount: total };
+    });
+  }, [couponUnit, form.quantity]);
   const cleanReference = String(form.payment_reference || '').replace(/\s+/g, '');
   const referenceInvalid = isPrepaid && cleanReference !== '' && !PAYMENT_REFERENCE.test(cleanReference);
 
@@ -369,6 +387,7 @@ export default function AddCodOrderButton({ onCreated, disabled = false, showOff
               <span className="form-hint">
                 {promo.code} applied: ₹{promo.promo_price} per unit (was ₹
                 {promo.original_price}, save ₹{promo.discount_amount} per unit).
+                {prepaidOff > 0 ? ` Prepaid price: ₹${couponUnit} per unit (₹${prepaidOff} prepaid discount).` : ''}
               </span>
             ) : promoError ? (
               <span className="form-hint" style={{ color: 'var(--color-danger, #c62828)' }}>
