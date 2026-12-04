@@ -537,6 +537,19 @@ export async function updateOrderStatus(id, status, paymentStatus) {
   return normalizeOrder(unwrapItem(data)) || (await getOrderById(id));
 }
 
+/**
+ * PATCH /api/orders/:id/promo-code — change the promo code on record for an
+ * order (amounts are not changed). An empty value removes the code.
+ */
+export async function updateOrderPromoCode(id, promoCode) {
+  const data = await apiRequest(`/api/orders/${id}/promo-code`, {
+    method: 'PATCH',
+    body: { promo_code: String(promoCode || '').trim().toUpperCase() },
+  });
+  window.dispatchEvent(new CustomEvent('orders:changed', { detail: { id } }));
+  return normalizeOrder(data?.order || unwrapItem(data)) || (await getOrderById(id));
+}
+
 /** PATCH /api/orders/:id/purchased-on — set Purchased On (YYYY-MM-DD) on an Offline Sold order. */
 export async function updateOrderPurchasedOn(id, purchasedOn) {
   const data = await apiRequest(`/api/orders/${id}/purchased-on`, {

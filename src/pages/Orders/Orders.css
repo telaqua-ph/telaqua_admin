@@ -332,3 +332,16 @@
   background: var(--color-bg);
   color: var(--color-text-secondary);
 }
+
+/* Promo code editor (Orders list) */
+.orders__promo-input {
+  width: 130px;
+  text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.orders__promo-error {
+  display: block;
+  color: #c0392b;
+  font-size: 0.75rem;
+  margin-top: 4px;
+}

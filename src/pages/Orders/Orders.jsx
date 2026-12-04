@@ -14,6 +14,7 @@ import { Button } from '../../components/Buttons';
 import AddCodOrderButton from '../../components/AddCodOrder/AddCodOrderButton';
 import StatusBadge from '../../components/StatusBadge/StatusBadge';
 import ShipmentStatusEditor from './ShipmentStatusEditor';
+import PromoCodeEditor from './PromoCodeEditor';
 import { exportOrdersToXlsx } from '../../utils/exportOrdersXlsx';
 import { paymentModeLabel } from '../../utils/paymentModeLabel';
 import { isOfflineSoldOrder } from '../../utils/offlineSold';
@@ -914,12 +915,27 @@ export default function Orders() {
     {
       key: 'promoCode',
       label: 'Promo',
-      render: (row) =>
-        row.promoCode ? (
-          <strong className="orders__promo-code">{row.promoCode}</strong>
-        ) : (
-          '—'
-        ),
+      render: (row) => (
+        <PromoCodeEditor
+          order={row}
+          disabled={bulkBusy}
+          onSaved={(updated, code) => {
+            if (updated?.id) {
+              setOrders((prev) =>
+                prev.map((o) => (String(o.id) === String(updated.id) ? { ...o, ...updated } : o))
+              );
+            }
+            setMessage(code
+              ? `Promo code for ${row.orderNumber || row.id} changed to ${code}.`
+              : `Promo code removed from ${row.orderNumber || row.id}.`);
+            setError('');
+          }}
+          onError={(msg) => {
+            setError(msg);
+            setMessage('');
+          }}
+        />
+      ),
     },
     {
       key: 'shipmentStatus',
