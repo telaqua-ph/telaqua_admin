@@ -38,7 +38,8 @@ const PREPAID_METHODS = [
 const PAYMENT_REFERENCE = /^[A-Za-z0-9@._\-/]{4,64}$/;
 /* Prepaid orders cost ₹300 less per unit than COD (e.g. ₹1,799 COD → ₹1,499 prepaid).
  * Keep in sync with telaqua_mysql_backend/services/prepaidDiscount.js. */
-const PREPAID_DISCOUNT_PER_UNIT = 300;
+// 5 Dec 2026: same price for prepaid and COD (₹1,799) — no prepaid discount.
+const PREPAID_DISCOUNT_PER_UNIT = 0;
 
 /** Today as YYYY-MM-DD in the admin's local time (latest allowed Purchased On date). */
 function todayLocal() {
