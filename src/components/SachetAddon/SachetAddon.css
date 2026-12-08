@@ -1,0 +1,52 @@
+/* pH Sachets add-on (Add Order + Order Details) */
+.addon-fields__modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.addon-mode {
+  position: relative; display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; background: #fff;
+  cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.addon-mode:hover { border-color: #fdba74; }
+.addon-mode.is-selected { border-color: #f97316; background: #fff7ed; box-shadow: 0 0 0 3px rgba(249, 115, 22, .12); }
+.addon-mode input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.addon-mode strong { font-size: .95rem; color: #111827; }
+.addon-mode span { font-size: .78rem; color: #6b7280; }
+.addon-fields__grid { display: grid; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; margin-top: 14px; align-items: end; }
+.addon-fields__grid .form-group { margin: 0; }
+.addon-fields__full { grid-column: auto; }
+.addon-fields__opt { font-weight: 400; color: #9ca3af; font-size: .8rem; }
+.addon-fields__note { margin: 10px 0 0; font-size: .82rem; color: #0f766e; background: #f0fdfa; border-radius: 8px; padding: 8px 10px; }
+.addon-box { border: 1px solid #edf0f3; border-radius: 12px; padding: 14px 16px; background: #fff; }
+.addon-box__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.addon-box__head h3 { margin: 0; font-size: 1rem; }
+.addon-box__status { font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; }
+.addon-box__status--free { background: #e6f6f8; color: #11707e; }
+.addon-box__status--paid { background: #ecfdf5; color: #047857; }
+.addon-box__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.addon-box__msg { font-size: .82rem; margin: 8px 0 0; }
+.addon-box__msg--error { color: #b91c1c; }
+.addon-box__msg--ok { color: #047857; }
+.orders__addon-tag {
+  display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px;
+  font-size: .72rem; font-weight: 600; background: #f0fdfa; color: #0f766e; white-space: nowrap;
+}
+
+
+/* Add Order popup: full-width box like "Payment received" */
+.addon-section {
+  grid-column: 1 / -1;
+  padding: 16px;
+  border: 1px solid #fed7aa;
+  border-radius: 14px;
+  background: #fffbf5;
+}
+.addon-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.addon-section__head h4 { margin: 0; font-size: 1rem; color: #111827; }
+.addon-section__hint { font-size: .8rem; color: #9ca3af; }
+.addon-section .addon-mode { background: #fff; }
+.addon-fields__grid .form-group label { display: block; margin-bottom: 6px; font-size: .85rem; font-weight: 600; color: #374151; }
+.addon-fields__grid select, .addon-fields__grid input { width: 100%; box-sizing: border-box; }
+@media (max-width: 640px) {
+  .addon-fields__grid { grid-template-columns: 1fr 1fr; }
+  .addon-fields__full { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) { .addon-fields__grid { grid-template-columns: 1fr; } .addon-fields__modes { grid-template-columns: 1fr; } }

@@ -345,3 +345,15 @@
   font-size: 0.75rem;
   margin-top: 4px;
 }
+
+/* Product badge (pH meter vs sachet orders) */
+.orders__product {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.orders__product--meter { background: #fff1e6; color: #c2570c; }
+.orders__product--sachet { background: #e6f6f8; color: #11707e; }

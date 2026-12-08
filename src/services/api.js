@@ -217,11 +217,13 @@ export function normalizeOrder(order) {
     state: order.state || '',
     pincode: order.pincode || '',
     fullAddress: addressParts.join(', '),
+    productSku: order.sku || 'telaqua-ph-meter',
     product:
+      (order.sku === 'ph-buffer-sachet-3' ? 'pH Buffer Sachet Set (Pack of 3)' : '') ||
       order.product_name ||
       order.product ||
       order.item_name ||
-      'Tel-Aqua Product',
+      'Tel-Aqua pH Meter',
     quantity: order.quantity ?? 0,
     unitPrice: order.unit_price ?? order.unitPrice ?? 0,
     total: order.total_amount ?? order.total ?? 0,
@@ -457,6 +459,9 @@ export async function getLeads() {
       state: c.state,
       pincode: c.pincode,
       quantity: c.quantity,
+      // Which product the visitor was buying (pH meter or sachets).
+      sku: String(c.product_id || '').includes('ph-buffer-sachet-3') ? 'ph-buffer-sachet-3' : 'telaqua-ph-meter',
+      product_name: c.product_name,
       total_amount: c.product_amount,
       promo_code: c.promo_code,
       payment_method: 'cod',
@@ -600,7 +605,12 @@ export async function createManualCodOrder(payload) {
     method: 'POST',
     body: payload,
   });
-  return normalizeOrder(unwrapItem(data));
+  return { ...normalizeOrder(unwrapItem(data)), sachetAddonError: data?.sachet_addon_error || '' };
+}
+
+/** PATCH /api/orders/:id/sachet-addon — sales team add / change / remove pH Sachets add-on. */
+export async function updateSachetAddon(orderId, payload) {
+  return apiRequest(`/api/orders/${orderId}/sachet-addon`, { method: 'PATCH', body: payload });
 }
 
 /** Add Order → Prepaid: customer already paid in full (UPI / QR, bank, Razorpay link). */
@@ -609,7 +619,7 @@ export async function createManualPrepaidOrder(payload) {
     method: 'POST',
     body: payload,
   });
-  return normalizeOrder(unwrapItem(data));
+  return { ...normalizeOrder(unwrapItem(data)), sachetAddonError: data?.sachet_addon_error || '' };
 }
 
 /** POST /api/promo/validate — checks a coupon without incrementing its usage. */

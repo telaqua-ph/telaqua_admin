@@ -80,3 +80,37 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* One block of cards per product (pH meter, sachets) */
+.inventory-product-title {
+  margin: 8px 0 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.inventory-cards + .inventory-product-title { margin-top: 24px; }
+
+/* Header row with the product dropdown */
+.inventory-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  background: #fff; border: 1px solid #edf0f3; border-radius: 14px; padding: 14px 18px; margin: 0 0 20px;
+}
+.inventory-toolbar__title { margin: 0; font-size: 1.05rem; font-weight: 700; color: #111827; }
+.inventory-toolbar__hint { margin: 2px 0 0; font-size: 0.85rem; color: #6b7280; }
+.inventory-select { display: flex; align-items: center; gap: 10px; }
+.inventory-select__label { font-size: 0.85rem; font-weight: 600; color: #6b7280; }
+.inventory-select select {
+  appearance: none; -webkit-appearance: none;
+  height: 40px; min-width: 260px; padding: 0 38px 0 14px;
+  border: 1px solid #e2e8f0; border-radius: 10px; background-color: #f8fafc;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  font: inherit; font-size: 0.9rem; font-weight: 600; color: #111827; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.inventory-select select:hover { border-color: #cbd5e1; }
+.inventory-select select:focus { outline: none; border-color: #fb923c; box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.18); }
+.inventory-block { margin: 0 0 22px; }
+.inventory-block__title { margin: 0 0 12px; font-size: 0.95rem; font-weight: 700; color: #374151; }
+@media (max-width: 640px) {
+  .inventory-select, .inventory-select select { width: 100%; min-width: 0; }
+}

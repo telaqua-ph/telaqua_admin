@@ -9,6 +9,7 @@ export async function getInventory() {
   return {
     items: data?.items || [],
     totals: data?.totals || {},
+    products: data?.products || [],
   };
 }
 

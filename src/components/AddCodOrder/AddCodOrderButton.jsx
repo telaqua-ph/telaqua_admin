@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createManualCodOrder, createManualPrepaidOrder, validatePromoCode } from '../../services/api';
 import { Button } from '../Buttons';
 import { Modal } from '../Modal';
+import { SachetAddonFields, addonPayload, emptyAddon } from '../SachetAddon';
 import './AddCodOrder.css';
 
 const OFFLINE_SOLD_OPTIONS = ['COD Paid-Cash', 'COD Paid-QR'];
@@ -57,6 +58,7 @@ export default function AddCodOrderButton({ onCreated, disabled = false, showOff
   const [promo, setPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [promoChecking, setPromoChecking] = useState(false);
+  const [addon, setAddon] = useState(emptyAddon);
 
   const isPrepaid = allowPrepaid && form.payment_type === 'prepaid';
   /* With a coupon, the unit price comes from the coupon; prepaid takes ₹300 off it. */
@@ -79,6 +81,7 @@ export default function AddCodOrderButton({ onCreated, disabled = false, showOff
 
   const openModal = () => {
     setForm({ ...emptyCodForm, paid_on: todayLocal() });
+    setAddon(emptyAddon);
     setError('');
     setPromo(null);
     setPromoError('');
@@ -177,9 +180,12 @@ export default function AddCodOrderButton({ onCreated, disabled = false, showOff
         promo_code: String(form.promo_code || '').trim().toUpperCase() || undefined,
         offline_sold: showOfflineSold ? form.offline_sold : 'COD Pending',
         purchased_on: showOfflineSold ? form.purchased_on : undefined,
+        ...addonPayload(addon),
       });
       setOpen(false);
       setForm(emptyCodForm);
+      setAddon(emptyAddon);
+      if (created?.sachetAddonError) window.setTimeout(() => window.alert(created.sachetAddonError), 0);
       if (onCreated) await onCreated(created);
     } catch (err) {
       if (err.status !== 401) {
@@ -426,6 +432,13 @@ export default function AddCodOrderButton({ onCreated, disabled = false, showOff
               required
             />
           </div>
+          <section className="addon-section" aria-label="pH Sachets add-on">
+            <div className="addon-section__head">
+              <h4>pH Sachets add-on</h4>
+              <span className="addon-section__hint">Optional · given with this pH meter order</span>
+            </div>
+            <SachetAddonFields value={addon} onChange={setAddon} idPrefix="new-order-addon" disabled={saving} />
+          </section>
           {isPrepaid ? (
             <section className="prepaid-box" aria-label="Payment received">
               <div className="prepaid-box__head">

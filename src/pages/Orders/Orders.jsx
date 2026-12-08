@@ -11,6 +11,7 @@ import {
 import * as delhivery from '../../services/delhivery';
 import { DataTable } from '../../components/Tables';
 import { Button } from '../../components/Buttons';
+import { addonSummary } from '../../components/SachetAddon';
 import AddCodOrderButton from '../../components/AddCodOrder/AddCodOrderButton';
 import StatusBadge from '../../components/StatusBadge/StatusBadge';
 import ShipmentStatusEditor from './ShipmentStatusEditor';
@@ -110,6 +111,7 @@ export default function Orders() {
   const [paymentFilter, setPaymentFilter] = useState('All');
   const [paymentModeFilter, setPaymentModeFilter] = useState('All');
   const [shipmentFilter, setShipmentFilter] = useState('All');
+  const [productFilter, setProductFilter] = useState('All');
   const [metricFilter, setMetricFilter] = useState('');
   const [unseenOnly, setUnseenOnly] = useState(false);
   const [dateFrom, setDateFrom] = useState('');
@@ -227,6 +229,7 @@ export default function Orders() {
           ? order.paymentMode === 'COD' && order.hasCodAdvance
           : order.paymentMode === paymentModeFilter);
       const matchesSeen = !unseenOnly || !order.isSeen;
+      const matchesProduct = productFilter === 'All' || order.productSku === productFilter;
       let matchesShipment = true;
       if (shipmentFilter !== 'All') {
         matchesShipment = fulfillmentListLabel(order) === shipmentFilter;
@@ -256,6 +259,7 @@ export default function Orders() {
 
       return (
         matchesSeen &&
+        matchesProduct &&
         matchesPayment &&
         matchesPaymentMode &&
         matchesShipment &&
@@ -283,6 +287,7 @@ export default function Orders() {
     paymentFilter,
     paymentModeFilter,
     shipmentFilter,
+    productFilter,
     metricFilter,
     unseenOnly,
     dateFrom,
@@ -304,6 +309,7 @@ export default function Orders() {
     paymentFilter,
     paymentModeFilter,
     shipmentFilter,
+    productFilter,
     metricFilter,
     unseenOnly,
     dateFrom,
@@ -320,6 +326,7 @@ export default function Orders() {
     paymentFilter,
     paymentModeFilter,
     shipmentFilter,
+    productFilter,
     metricFilter,
     unseenOnly,
     dateFrom,
@@ -814,6 +821,19 @@ export default function Orders() {
       ),
     },
     {
+      key: 'product',
+      label: 'Product',
+      render: (row) => (
+        <div>
+          <span className={`orders__product orders__product--${row.productSku === 'ph-buffer-sachet-3' ? 'sachet' : 'meter'}`}>
+            {row.productSku === 'ph-buffer-sachet-3' ? 'pH Sachets' : 'pH Meter'}
+            {Number(row.quantity) > 1 ? ` × ${row.quantity}` : ''}
+          </span>
+          {addonSummary(row) && <div><span className="orders__addon-tag">{addonSummary(row)}</span></div>}
+        </div>
+      ),
+    },
+    {
       key: 'customerName',
       label: 'Customer',
       render: (row) => (
@@ -1234,6 +1254,18 @@ export default function Orders() {
                   {status}
                 </option>
               ))}
+            </select>
+
+            <select
+              className="toolbar__select"
+              value={productFilter}
+              onChange={(e) => setProductFilter(e.target.value)}
+              disabled={bulkBusy}
+              aria-label="Filter by product"
+            >
+              <option value="All">All products</option>
+              <option value="telaqua-ph-meter">pH Meter</option>
+              <option value="ph-buffer-sachet-3">pH Sachets</option>
             </select>
 
             <select
