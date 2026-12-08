@@ -20,7 +20,7 @@ import StatusBadge from '../../components/StatusBadge/StatusBadge';
 import { paymentModeLabel } from '../../utils/paymentModeLabel';
 import { Modal } from '../../components/Modal';
 import { DeliveryDetailsModal } from '../../components/DeliveryDetailsModal';
-import { SachetAddonEditor, addonSummary } from '../../components/SachetAddon';
+import { SachetAddonEditor, addonSummary, isWebsiteAddon } from '../../components/SachetAddon';
 import OrderActivityHistory from '../../components/OrderActivityHistory';
 import RecordCourierForm from '../../components/RecordCourierForm';
 import { hasCourierRecord, recordOrderCourier } from '../../services/courierRecord';
@@ -976,17 +976,18 @@ export default function OrderDetails() {
                 </div>
                 <div className="order-details__product-price">
                   <span>₹{order.unitPrice} each</span>
-                  <strong>₹{order.total}</strong>
+                  {/* Mixed cart: the order total includes the website sachet packs, shown on their own row. */}
+                  <strong>₹{isWebsiteAddon(order) ? Math.round((Number(order.total) - Number(order.sachet_addon_amount || 0)) * 100) / 100 : order.total}</strong>
                 </div>
               </div>
               {addonSummary(order) && (
                 <div className="order-details__product-row">
                   <div>
-                    <strong>pH Buffer Sachet (add-on, single)</strong>
+                    <strong>{isWebsiteAddon(order) ? `pH Buffer Sachet Set — Pack of 3${order.sachet_addon_number ? ` (${order.sachet_addon_number})` : ''}` : 'pH Buffer Sachet (add-on, single)'}</strong>
                     <p className="muted">{addonSummary(order).replace(/^\+ /, '')}{order.sachet_addon_payment_ref ? ` · Ref ${order.sachet_addon_payment_ref}` : ''}</p>
                   </div>
                   <div className="order-details__product-price">
-                    <span>{order.sachet_addon === 'paid' ? 'Collected by sales' : 'Complimentary'}</span>
+                    <span>{isWebsiteAddon(order) ? 'Bought on website (in order total)' : order.sachet_addon === 'paid' ? 'Collected by sales' : 'Complimentary'}</span>
                     <strong>₹{Number(order.sachet_addon_amount || 0)}</strong>
                   </div>
                 </div>

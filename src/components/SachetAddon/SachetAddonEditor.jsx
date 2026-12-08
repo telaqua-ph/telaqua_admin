@@ -17,9 +17,18 @@ function fromOrder(order) {
   };
 }
 
+/** Sachet packs the customer bought on the website with the meter (mixed cart). */
+export function isWebsiteAddon(order) {
+  return String(order?.sachet_addon_payment_method || '').startsWith('website_') && Number(order?.sachet_addon_qty) > 0;
+}
+
 export function addonSummary(order) {
   const mode = String(order?.sachet_addon || 'none');
   const qty = Number(order?.sachet_addon_qty) || 0;
+  if (isWebsiteAddon(order)) {
+    const packs = Math.max(1, Math.round(qty / 3));
+    return `+ ${packs} sachet pack${packs > 1 ? 's' : ''}${order?.sachet_addon_number ? ` ${order.sachet_addon_number}` : ''} (website, ₹${Number(order?.sachet_addon_amount || 0)})`;
+  }
   if (mode === 'free' && qty > 0) return `+ ${qty} sachet${qty > 1 ? 's' : ''} (Free)`;
   if (mode === 'paid' && qty > 0) {
     const how = METHOD_LABEL[order?.sachet_addon_payment_method] || '';
@@ -37,6 +46,8 @@ export default function SachetAddonEditor({ order, onSaved }) {
   useEffect(() => { setAddon(fromOrder(order)); }, [order?.id, order?.sachet_addon, order?.sachet_addon_qty]);
 
   if (!order || order.sku === SACHET_SKU || order.productSku === SACHET_SKU) return null;
+  // Bought on the website inside the order total: shown on the order, not editable here.
+  if (isWebsiteAddon(order)) return null;
 
   const saved = fromOrder(order);
   const changed = JSON.stringify(addon) !== JSON.stringify(saved);
