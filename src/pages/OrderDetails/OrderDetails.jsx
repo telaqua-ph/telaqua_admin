@@ -20,6 +20,7 @@ import StatusBadge from '../../components/StatusBadge/StatusBadge';
 import { paymentModeLabel } from '../../utils/paymentModeLabel';
 import { Modal } from '../../components/Modal';
 import { DeliveryDetailsModal } from '../../components/DeliveryDetailsModal';
+import { SachetAddonEditor, addonSummary } from '../../components/SachetAddon';
 import OrderActivityHistory from '../../components/OrderActivityHistory';
 import RecordCourierForm from '../../components/RecordCourierForm';
 import { hasCourierRecord, recordOrderCourier } from '../../services/courierRecord';
@@ -977,6 +978,21 @@ export default function OrderDetails() {
                   <span>₹{order.unitPrice} each</span>
                   <strong>₹{order.total}</strong>
                 </div>
+              </div>
+              {addonSummary(order) && (
+                <div className="order-details__product-row">
+                  <div>
+                    <strong>pH Buffer Sachet (add-on, single)</strong>
+                    <p className="muted">{addonSummary(order).replace(/^\+ /, '')}{order.sachet_addon_payment_ref ? ` · Ref ${order.sachet_addon_payment_ref}` : ''}</p>
+                  </div>
+                  <div className="order-details__product-price">
+                    <span>{order.sachet_addon === 'paid' ? 'Collected by sales' : 'Complimentary'}</span>
+                    <strong>₹{Number(order.sachet_addon_amount || 0)}</strong>
+                  </div>
+                </div>
+              )}
+              <div style={{ marginTop: 14 }}>
+                <SachetAddonEditor order={order} onSaved={refreshOrder} />
               </div>
             </div>
           </section>

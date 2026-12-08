@@ -9,6 +9,7 @@ const titles = {
   '/orders': 'Orders',
   '/offline-sold': 'Offline Sold',
   '/leads': 'Leads',
+  '/prebook-leads': 'Prebook Leads',
   '/inventory': 'Inventory',
   '/promo-codes': 'Discounts',
   '/revenue': 'Revenue',

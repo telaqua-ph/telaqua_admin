@@ -55,10 +55,17 @@ function formatWhen(value) {
   return date.toLocaleString('en-IN');
 }
 
+const SACHET_SKU = 'ph-buffer-sachet-3';
+const METER_SKU = 'telaqua-ph-meter';
+const ALL = 'all';
+
 export default function Inventory() {
   const [items, setItems] = useState([]);
   const [totals, setTotals] = useState(null);
+  const [products, setProducts] = useState([]);
   const [history, setHistory] = useState([]);
+  /* One product at a time: cards, product row and history all follow this choice. */
+  const [historySku, setHistorySku] = useState(ALL);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -71,17 +78,18 @@ export default function Inventory() {
       setError('');
       const [inventoryData, historyData] = await Promise.all([
         getInventory(),
-        getInventoryHistory({ limit: 50 }),
+        getInventoryHistory({ limit: 50, sku: historySku === ALL ? undefined : historySku }),
       ]);
       setItems(inventoryData.items);
       setTotals(inventoryData.totals);
+      setProducts(inventoryData.products || []);
       setHistory(historyData);
     } catch (err) {
       setError(err?.message || 'Could not load inventory');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [historySku]);
 
   useEffect(() => {
     load();
@@ -152,7 +160,11 @@ export default function Inventory() {
   const historyColumns = useMemo(
     () => [
       { key: 'created_at', label: 'When', render: (row) => formatWhen(row.created_at) },
-      { key: 'sku', label: 'SKU' },
+      {
+        key: 'product_name',
+        label: 'Product',
+        render: (row) => row.product_name || (row.sku === SACHET_SKU ? 'pH Buffer Sachet Set (Pack of 3)' : 'Tel-Aqua pH Meter'),
+      },
       {
         key: 'quantity_change',
         label: 'Change',
@@ -222,6 +234,8 @@ export default function Inventory() {
     }
   };
 
+  const sachet = products.find((p) => p.sku === SACHET_SKU) || null;
+
   if (loading) {
     return <p className="page-loading">Loading inventory…</p>;
   }
@@ -231,44 +245,62 @@ export default function Inventory() {
       {error && <div className="alert alert--error">{error}</div>}
       {success && <div className="alert alert--success">{success}</div>}
 
-      <section className="inventory-cards">
-        <StatCard
-          title="Total Stock"
-          value={totals?.total_stock ?? 0}
-          icon={icons.total}
-          accent="blue"
-        />
-        <StatCard
-          title="Sold + Confirmed COD – Payment Pending"
-          value={totals?.sold ?? 0}
-          icon={icons.sold}
-          accent="orange"
-        />
-        <StatCard
-          title="Confirmed COD – Payment Pending"
-          value={totals?.cod_payment_pending ?? 0}
-          icon={icons.sold}
-          accent="amber"
-        />
-        <StatCard
-          title="Remaining"
-          value={totals?.remaining ?? 0}
-          icon={icons.remaining}
-          accent="green"
-        />
-        <StatCard
-          title="Low Stock Items"
-          value={totals?.low_stock_count ?? 0}
-          icon={icons.alert}
-          accent="amber"
-        />
-      </section>
+      <div className="inventory-toolbar">
+        <div>
+          <h2 className="inventory-toolbar__title">Stock overview</h2>
+          <p className="inventory-toolbar__hint">
+            {historySku === ALL ? 'All products' : historySku === METER_SKU ? 'Tel-Aqua pH Meter' : (sachet?.product_name || 'pH Buffer Sachet Set (Pack of 3)')}
+          </p>
+        </div>
+        <label className="inventory-select">
+          <span className="inventory-select__label">Product</span>
+          <select value={historySku} onChange={(e) => setHistorySku(e.target.value)} aria-label="Choose product">
+            <option value={ALL}>All products</option>
+            <option value={METER_SKU}>Tel-Aqua pH Meter</option>
+            <option value={SACHET_SKU}>{sachet?.product_name || 'pH Buffer Sachet Set (Pack of 3)'}</option>
+          </select>
+        </label>
+      </div>
+
+      {(historySku === ALL || historySku === METER_SKU) && (
+        <div className="inventory-block">
+          {historySku === ALL && <h3 className="inventory-block__title">Tel-Aqua pH Meter</h3>}
+          <section className="inventory-cards">
+            <StatCard title="Total Stock" value={totals?.total_stock ?? 0} icon={icons.total} accent="blue" />
+            <StatCard title="Sold + Confirmed COD – Payment Pending" value={totals?.sold ?? 0} icon={icons.sold} accent="orange" />
+            <StatCard title="Confirmed COD – Payment Pending" value={totals?.cod_payment_pending ?? 0} icon={icons.sold} accent="amber" />
+            <StatCard title="Remaining" value={totals?.remaining ?? 0} icon={icons.remaining} accent="green" />
+            <StatCard title="Low Stock Items" value={totals?.low_stock_count ?? 0} icon={icons.alert} accent="amber" />
+          </section>
+        </div>
+      )}
+
+      {(historySku === ALL || historySku === SACHET_SKU) && (
+        <div className="inventory-block">
+          {historySku === ALL && <h3 className="inventory-block__title">{sachet?.product_name || 'pH Buffer Sachet Set (Pack of 3)'}</h3>}
+          {sachet ? (
+            <section className="inventory-cards">
+              <StatCard title="Total Stock (sachets)" value={sachet.total_stock ?? 0} icon={icons.total} accent="blue" />
+              <StatCard title="Sold + Confirmed COD – Payment Pending (sachets)" value={sachet.sold ?? 0} icon={icons.sold} accent="orange" />
+              <StatCard title="Confirmed COD – Payment Pending (sachets)" value={sachet.cod_payment_pending ?? 0} icon={icons.sold} accent="amber" />
+              <StatCard title={`Remaining · ≈ ${Math.floor((sachet.remaining ?? 0) / 3)} packs`} value={sachet.remaining ?? 0} icon={icons.remaining} accent="green" />
+              <StatCard title="Stock Status" value={statusLabel(sachet.status)} icon={icons.alert} accent="amber" />
+            </section>
+          ) : (
+            <div className="alert alert--info">Sachet stock is not set up on the server yet (run npm run migrate:product-sku).</div>
+          )}
+        </div>
+      )}
 
       <section className="inventory-section">
         <div className="inventory-section__head">
-          <h2>Products</h2>
+          <h2>{historySku === ALL ? 'Products' : 'Product'}</h2>
         </div>
-        <DataTable columns={productColumns} data={items} emptyMessage="No products" />
+        <DataTable
+          columns={productColumns}
+          data={historySku === ALL ? items : items.filter((item) => item.sku === historySku)}
+          emptyMessage="No stock row for this product"
+        />
       </section>
 
       <section className="inventory-section">
@@ -289,7 +321,7 @@ export default function Inventory() {
       >
         <form className="inventory-form" onSubmit={handleSubmit}>
           <label>
-            Quantity
+            {form.sku === SACHET_SKU ? 'Quantity (single sachets — 1 pack = 3)' : 'Quantity'}
             <input
               type="number"
               min="1"

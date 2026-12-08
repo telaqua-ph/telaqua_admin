@@ -24,6 +24,7 @@ const whatsappLink = (phone) => {
 export default function Leads() {
   const [leads, setLeads] = useState([]);
   const [search, setSearch] = useState('');
+  const [productFilter, setProductFilter] = useState('All');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -94,16 +95,16 @@ export default function Leads() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return leads;
     return leads.filter((lead) =>
-      [lead.orderNumber, lead.customerName, lead.phone, lead.email, lead.city, lead.state, lead.pincode, lead.promoCode]
-        .some((value) => String(value || '').toLowerCase().includes(q))
+      (productFilter === 'All' || lead.productSku === productFilter) &&
+      (!q || [lead.orderNumber, lead.customerName, lead.phone, lead.email, lead.city, lead.state, lead.pincode, lead.promoCode]
+        .some((value) => String(value || '').toLowerCase().includes(q)))
     );
-  }, [leads, search]);
+  }, [leads, search, productFilter]);
 
   useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, productFilter]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, pages);
@@ -119,6 +120,16 @@ export default function Leads() {
           <span>{lead.orderedDate || '—'}</span>
           <span>{lead.orderedTime || '—'}</span>
         </div>
+      ),
+    },
+    {
+      key: 'product',
+      label: 'Product',
+      render: (lead) => (
+        <span className={`orders__product orders__product--${lead.productSku === 'ph-buffer-sachet-3' ? 'sachet' : 'meter'}`}>
+          {lead.productSku === 'ph-buffer-sachet-3' ? 'pH Sachets' : 'pH Meter'}
+          {Number(lead.quantity) > 1 ? ` × ${lead.quantity}` : ''}
+        </span>
       ),
     },
     {
@@ -189,7 +200,13 @@ export default function Leads() {
       label: 'Action',
       render: (lead) => (
         <div className="leads__row-actions">
-          <Button size="sm" onClick={() => setConfirmingLead(lead)}>
+          {/* Confirm creates a pH meter order; sachet leads must order through the website for now. */}
+          <Button
+            size="sm"
+            disabled={lead.productSku === 'ph-buffer-sachet-3'}
+            title={lead.productSku === 'ph-buffer-sachet-3' ? 'Sachet leads cannot be confirmed here yet — ask the customer to order on the website' : undefined}
+            onClick={() => setConfirmingLead(lead)}
+          >
             Confirm
           </Button>
           <Button
@@ -245,6 +262,16 @@ export default function Leads() {
                 onChange={(event) => setSearch(event.target.value)}
               />
             </div>
+            <select
+              className="toolbar__select"
+              value={productFilter}
+              onChange={(event) => setProductFilter(event.target.value)}
+              aria-label="Filter by product"
+            >
+              <option value="All">All products</option>
+              <option value="telaqua-ph-meter">pH Meter</option>
+              <option value="ph-buffer-sachet-3">pH Sachets</option>
+            </select>
             <span className="orders__page-indicator">
               {filtered.length} lead{filtered.length === 1 ? '' : 's'}
             </span>
