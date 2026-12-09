@@ -200,11 +200,8 @@ export default function Leads() {
       label: 'Action',
       render: (lead) => (
         <div className="leads__row-actions">
-          {/* Confirm creates a pH meter order; sachet leads must order through the website for now. */}
           <Button
             size="sm"
-            disabled={lead.productSku === 'ph-buffer-sachet-3'}
-            title={lead.productSku === 'ph-buffer-sachet-3' ? 'Sachet leads cannot be confirmed here yet — ask the customer to order on the website' : undefined}
             onClick={() => setConfirmingLead(lead)}
           >
             Confirm

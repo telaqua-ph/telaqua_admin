@@ -737,11 +737,11 @@ export default function Orders() {
           allTime: true,
           selectedOrderIds: [],
           search: '', statusFilter: 'All', paymentFilter: 'All', paymentModeFilter: 'All',
-          shipmentFilter: 'All', metricFilter: '', unseenOnly: false, startDate: '', endDate: '',
+          shipmentFilter: 'All', productFilter: 'All', metricFilter: '', unseenOnly: false, startDate: '', endDate: '',
         }
       : {
           selectedOrderIds,
-          search, statusFilter, paymentFilter, paymentModeFilter, shipmentFilter,
+          search, statusFilter, paymentFilter, paymentModeFilter, shipmentFilter, productFilter,
           metricFilter, unseenOnly, startDate: dateFrom, endDate: dateTo,
         };
     const expectedCount = exportingSelection ? selectedOrderIds.length : filtered.length;
