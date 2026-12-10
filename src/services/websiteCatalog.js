@@ -36,9 +36,29 @@ export function parseWebsiteCatalog(html, base, Parser = DOMParser) {
   });
 }
 
+const LIVE_STOREFRONT = 'https://www.telaqua.in';
+
+/** Same cards as the public products page, used when the browser blocks that page. */
+export const publishedCatalog = [
+  { id: 'telaqua-ph-meter', name: 'Pocket pH Meter', description: 'pH and temperature. In your pocket.', category: 'The original', image: 'assets/images/product-heroes/pocket-ph-pond-v2.webp', fallbackImage: 'assets/images/products/product-front.png', price: 1799, status: 'Available' },
+  { id: 'ph-buffer-sachet-3', name: 'pH Buffer Sachet Set', description: 'Pack of 3 · Direct purchase', category: 'Calibration essentials', image: 'assets/images/products/ph-buffer-sachet-set.jpg?v=1', fallbackImage: '', price: 499, status: 'Available' },
+  { id: 'do-basic', name: 'DO Basic', description: "Get to know your pond's oxygen.", category: 'Dissolved oxygen', image: 'assets/images/do-basic/do-basic.jpg?v=2', fallbackImage: '', price: null, status: 'Coming soon' },
+  { id: 'do-pro', name: 'DO Pro', description: 'For a closer look at deeper ponds.', category: 'Dissolved oxygen', image: 'assets/images/product-heroes/do-pro.jpg?v=3', fallbackImage: '', price: null, status: 'Coming soon' },
+  { id: 'ph-pro', name: 'pH Pro', description: "A closer look at your pond's pH.", category: 'Pond pH testing', image: 'assets/images/product-heroes/ph-pro.jpg?v=3', fallbackImage: '', price: null, status: 'Coming soon' },
+].map((product) => ({
+  ...product,
+  image: product.image ? new URL(product.image, `${LIVE_STOREFRONT}/`).href : '',
+  fallbackImage: product.fallbackImage ? new URL(product.fallbackImage, `${LIVE_STOREFRONT}/`).href : '',
+}));
+
 export async function getWebsiteCatalog() {
   const base = storefrontBase();
-  const response = await fetch(`${base}/products.html`, { credentials: 'omit' });
-  if (!response.ok) throw new Error(`Website catalog could not be loaded (HTTP ${response.status}).`);
-  return parseWebsiteCatalog(await response.text(), base);
+  try {
+    const response = await fetch(`${base}/products.html`, { credentials: 'omit' });
+    if (!response.ok) throw new Error(`Website catalog could not be loaded (HTTP ${response.status}).`);
+    return parseWebsiteCatalog(await response.text(), base);
+  } catch (error) {
+    if (base === LIVE_STOREFRONT) return publishedCatalog;
+    throw error;
+  }
 }
