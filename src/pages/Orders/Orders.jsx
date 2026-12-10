@@ -11,7 +11,7 @@ import {
 import * as delhivery from '../../services/delhivery';
 import { DataTable } from '../../components/Tables';
 import { Button } from '../../components/Buttons';
-import { addonSummary } from '../../components/SachetAddon';
+import { addonSummary, isWebsiteAddon } from '../../components/SachetAddon';
 import AddCodOrderButton from '../../components/AddCodOrder/AddCodOrderButton';
 import StatusBadge from '../../components/StatusBadge/StatusBadge';
 import ShipmentStatusEditor from './ShipmentStatusEditor';
@@ -826,10 +826,12 @@ export default function Orders() {
       render: (row) => (
         <div>
           <span className={`orders__product orders__product--${row.productSku === 'ph-buffer-sachet-3' ? 'sachet' : 'meter'}`}>
-            {row.productSku === 'ph-buffer-sachet-3' ? 'pH Sachets' : 'pH Meter'}
+            {row.productSku === 'ph-buffer-sachet-3' ? 'BUF3' : 'PHM'}
             {Number(row.quantity) > 1 ? ` × ${row.quantity}` : ''}
           </span>
-          {addonSummary(row) && <div><span className="orders__addon-tag">{addonSummary(row)}</span></div>}
+          {addonSummary(row) && <div><span className="orders__addon-tag">{isWebsiteAddon(row)
+            ? `+ BUF3 × ${Math.max(1, Math.round(Number(row.sachet_addon_qty) / 3))}`
+            : addonSummary(row)}</span></div>}
         </div>
       ),
     },
@@ -1383,13 +1385,15 @@ export default function Orders() {
           </Button>
         </div>
 
-        <DataTable
-          columns={columns}
-          data={pageData}
-          emptyMessage={
-            error ? 'Unable to load orders.' : 'No orders match your filters.'
-          }
-        />
+        <div className="orders__table">
+          <DataTable
+            columns={columns}
+            data={pageData}
+            emptyMessage={
+              error ? 'Unable to load orders.' : 'No orders match your filters.'
+            }
+          />
+        </div>
 
         <div className="pagination">
           <p className="pagination__info">

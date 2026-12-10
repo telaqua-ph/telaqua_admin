@@ -22,6 +22,40 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+@media (min-width: 769px) {
+  .orders__table .data-table {
+    width: 1659px;
+    min-width: 1659px;
+    table-layout: fixed;
+  }
+
+  .orders__table .data-table th,
+  .orders__table .data-table td {
+    padding: 10px 10px;
+  }
+
+  .orders__table th:nth-child(1) { width: 44px !important; }
+  .orders__table th:nth-child(2) { width: 135px; }
+  .orders__table th:nth-child(3) { width: 100px; }
+  .orders__table th:nth-child(4) { width: 240px; }
+  .orders__table th:nth-child(5) { width: 95px; }
+  .orders__table th:nth-child(6) { width: 130px; }
+  .orders__table th:nth-child(7) { width: 155px; }
+  .orders__table th:nth-child(8) { width: 145px; }
+  .orders__table th:nth-child(9) { width: 100px; }
+  .orders__table th:nth-child(10) { width: 130px; }
+  .orders__table th:nth-child(11) { width: 110px; }
+  .orders__table th:nth-child(12) { width: 140px; }
+  .orders__table th:nth-child(13) { width: 135px; }
+  .orders__table .orders__order-cell strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .orders__table td[data-label="Customer"] { overflow-wrap: anywhere; }
+  .orders__table .orders__order-date span { white-space: nowrap; }
+  .orders__table .orders__customer .status-badge { align-self: flex-start; }
+}
+
 @media (max-width: 768px) {
   .orders__table-pagination {
     justify-content: flex-start;

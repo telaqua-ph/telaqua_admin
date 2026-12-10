@@ -7,6 +7,11 @@
   background: var(--color-bg-light);
 }
 
+.products__name { display: flex; flex-direction: column; gap: 4px; min-width: 180px; max-width: 260px; }
+.products__name span, .products__note { color: var(--color-text-secondary); font-size: .8rem; }
+.products__table .data-table { min-width: 960px; }
+@media (max-width: 768px) { .products__table .data-table { min-width: 0; } }
+
 .products__actions {
   display: flex;
   align-items: center;
