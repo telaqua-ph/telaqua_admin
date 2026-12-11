@@ -37,7 +37,7 @@ export default function Products() {
     { key: 'id', label: 'Product ID' },
     { key: 'category', label: 'Category' },
     { key: 'price', label: 'Website price', render: (row) => row.price == null ? '—' : `₹${row.price.toLocaleString('en-IN')}` },
-    { key: 'stock', label: 'Stock', render: (row) => row.stock ? `${row.stock.remaining} ${row.id === 'ph-buffer-sachet-3' ? 'sachets' : 'units'}` : 'Not tracked' },
+    { key: 'stock', label: 'Stock', render: (row) => row.stock ? `${row.stock.remaining} ${row.id === 'PHB-002' ? 'sachets' : 'units'}` : 'Not tracked' },
     { key: 'status', label: 'Website status' },
   ];
 

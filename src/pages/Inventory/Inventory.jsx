@@ -55,8 +55,8 @@ function formatWhen(value) {
   return date.toLocaleString('en-IN');
 }
 
-const SACHET_SKU = 'ph-buffer-sachet-3';
-const METER_SKU = 'telaqua-ph-meter';
+const SACHET_SKU = 'PHB-002';
+const METER_SKU = 'PHM-001';
 const ALL = 'all';
 
 export default function Inventory() {

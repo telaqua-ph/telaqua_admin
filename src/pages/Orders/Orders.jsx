@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   deleteOrder,
@@ -825,8 +825,8 @@ export default function Orders() {
       label: 'Product',
       render: (row) => (
         <div>
-          <span className={`orders__product orders__product--${row.productSku === 'ph-buffer-sachet-3' ? 'sachet' : 'meter'}`}>
-            {row.productSku === 'ph-buffer-sachet-3' ? 'BUF3' : 'PHM'}
+          <span className={`orders__product orders__product--${row.productSku === 'PHB-002' ? 'sachet' : 'meter'}`}>
+            {row.productSku === 'PHB-002' ? 'BUF3' : 'PHM'}
             {Number(row.quantity) > 1 ? ` × ${row.quantity}` : ''}
           </span>
           {addonSummary(row) && <div><span className="orders__addon-tag">{isWebsiteAddon(row)
@@ -1266,8 +1266,8 @@ export default function Orders() {
               aria-label="Filter by product"
             >
               <option value="All">All products</option>
-              <option value="telaqua-ph-meter">pH Meter</option>
-              <option value="ph-buffer-sachet-3">pH Sachets</option>
+              <option value="PHM-001">pH Meter</option>
+              <option value="PHB-002">pH Sachets</option>
             </select>
 
             <select

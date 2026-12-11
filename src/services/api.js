@@ -217,9 +217,9 @@ export function normalizeOrder(order) {
     state: order.state || '',
     pincode: order.pincode || '',
     fullAddress: addressParts.join(', '),
-    productSku: order.sku || 'telaqua-ph-meter',
+    productSku: order.sku || 'PHM-001',
     product:
-      (order.sku === 'ph-buffer-sachet-3' ? 'pH Buffer Sachet Set (Pack of 3)' : '') ||
+      (order.sku === 'PHB-002' ? 'pH Buffer Sachet Set (Pack of 3)' : '') ||
       order.product_name ||
       order.product ||
       order.item_name ||
@@ -460,7 +460,7 @@ export async function getLeads() {
       pincode: c.pincode,
       quantity: c.quantity,
       // Which product the visitor was buying (pH meter or sachets).
-      sku: String(c.product_id || '').includes('ph-buffer-sachet-3') ? 'ph-buffer-sachet-3' : 'telaqua-ph-meter',
+      sku: String(c.product_id || '').includes('PHB-002') ? 'PHB-002' : 'PHM-001',
       product_name: c.product_name,
       total_amount: c.product_amount,
       promo_code: c.promo_code,

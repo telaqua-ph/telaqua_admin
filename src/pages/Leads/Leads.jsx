@@ -126,8 +126,8 @@ export default function Leads() {
       key: 'product',
       label: 'Product',
       render: (lead) => (
-        <span className={`orders__product orders__product--${lead.productSku === 'ph-buffer-sachet-3' ? 'sachet' : 'meter'}`}>
-          {lead.productSku === 'ph-buffer-sachet-3' ? 'pH Sachets' : 'pH Meter'}
+        <span className={`orders__product orders__product--${lead.productSku === 'PHB-002' ? 'sachet' : 'meter'}`}>
+          {lead.productSku === 'PHB-002' ? 'pH Sachets' : 'pH Meter'}
           {Number(lead.quantity) > 1 ? ` × ${lead.quantity}` : ''}
         </span>
       ),
@@ -266,8 +266,8 @@ export default function Leads() {
               aria-label="Filter by product"
             >
               <option value="All">All products</option>
-              <option value="telaqua-ph-meter">pH Meter</option>
-              <option value="ph-buffer-sachet-3">pH Sachets</option>
+              <option value="PHM-001">pH Meter</option>
+              <option value="PHB-002">pH Sachets</option>
             </select>
             <span className="orders__page-indicator">
               {filtered.length} lead{filtered.length === 1 ? '' : 's'}

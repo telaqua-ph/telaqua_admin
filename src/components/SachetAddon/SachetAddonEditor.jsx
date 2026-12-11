@@ -4,7 +4,7 @@ import { updateSachetAddon } from '../../services/api';
 import SachetAddonFields, { ADDON_PRICE, addonPayload, emptyAddon } from './SachetAddonFields';
 import './SachetAddon.css';
 
-const SACHET_SKU = 'ph-buffer-sachet-3';
+const SACHET_SKU = 'PHB-002';
 const METHOD_LABEL = { upi: 'UPI', cash: 'Cash', bank_transfer: 'Bank transfer', payment_link: 'Payment link', other: 'Other' };
 
 function fromOrder(order) {
