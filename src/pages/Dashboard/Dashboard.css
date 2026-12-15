@@ -4,12 +4,28 @@
   gap: 18px;
 }
 
+/* 10 cards in 2 full-width rows of 5: orders & payments on top; COD pending,
+ * stale COD, cancelled, RTO / returned and deleted below. */
 .dashboard__stats--operations {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .dashboard__stats--operations > * {
-  grid-column: span 3;
+  grid-column: span 4;
+}
+
+/* Narrower cards: keep titles and numbers tidy. */
+.dashboard__stats--operations .stat-card {
+  padding: 18px 18px;
+}
+
+.dashboard__stats--operations .stat-card__title {
+  min-height: 2.6em;
+}
+
+.dashboard__stats--operations .stat-card__icon {
+  flex-shrink: 0;
 }
 
 .dashboard__stats--pair {

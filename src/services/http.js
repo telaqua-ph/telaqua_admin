@@ -15,7 +15,11 @@ function normalizePath(path) {
   return raw.startsWith('/') ? raw : `/${raw}`;
 }
 
-export const API_BASE_URL = normalizeBaseUrl(import.meta.env.VITE_API_URL);
+// Share mode (Cloudflare link): VITE_API_URL=same-origin makes the admin call
+// /api on its own address; the Vite dev server forwards it to the backend.
+export const API_BASE_URL = import.meta.env.VITE_API_URL === 'same-origin' && typeof window !== 'undefined'
+  ? window.location.origin
+  : normalizeBaseUrl(import.meta.env.VITE_API_URL);
 
 const TOKEN_KEY = 'token';
 const ADMIN_KEY = 'admin';

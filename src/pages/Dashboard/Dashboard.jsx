@@ -10,6 +10,7 @@ import { fulfillmentListLabel } from '../../utils/fulfillmentTimeline';
 import {
   DASHBOARD_METRICS,
   filterOrdersByMetric,
+  isRtoReturnedOrder,
   periodDevicesSold,
   periodRevenueReceived,
   totalDevicesSold,
@@ -42,6 +43,12 @@ const icons = {
       <circle cx="12" cy="12" r="9" />
       <path d="M8 8l8 8M16 8l-8 8" />
     </svg>
+  ),
+  stale: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+  ),
+  rto: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 14l-4-4 4-4" /><path d="M5 10h10a4 4 0 010 8h-3" /></svg>
   ),
   deleted: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" /></svg>
@@ -83,12 +90,27 @@ function operationalStatsFromApi(data, orders) {
     codOrders: Number(data.codOrders || 0),
     codPaidOrders: data.codPaidOrders == null ? codPaidOrders : Number(data.codPaidOrders),
     rtoReturnOrders: data.rtoReturnOrders == null ? rtoReturnOrders : Number(data.rtoReturnOrders),
+    // Older backends do not send these: work them out from the orders list.
+    ...(() => {
+      const rtoList = filterOrdersByMetric(orders, 'rto_return');
+      const returned = rtoList.filter(isRtoReturnedOrder).length;
+      return {
+        rtoDeliveredOrders: data.rtoDeliveredOrders == null ? returned : Number(data.rtoDeliveredOrders),
+        rtoInTransitOrders: data.rtoInTransitOrders == null ? rtoList.length - returned : Number(data.rtoInTransitOrders),
+      };
+    })(),
     confirmedCodPaymentPending: filterOrdersByMetric(
       orders,
       'confirmed_cod_payment_pending'
     ).length,
     shipmentsCreated: Number(data.shipmentsCreated || 0),
-    cancelledOrders: Number(data.cancelledOrders || 0),
+    staleCodOrders: data.staleCodOrders == null
+      ? filterOrdersByMetric(orders, 'stale_cod').length
+      : Number(data.staleCodOrders),
+    // Cancelled only (no RTO). An older backend still sends cancelled + RTO.
+    cancelledOrders: data.cancelledExcludesRto
+      ? Number(data.cancelledOrders || 0)
+      : filterOrdersByMetric(orders, 'cancelled').length,
     deletedOrders: Number(data.deletedOrders || 0),
   };
 }
@@ -225,10 +247,24 @@ const CARD_DEFS = [
     accent: 'amber',
   },
   {
+    key: 'stale_cod',
+    valueKey: 'staleCodOrders',
+    icon: icons.stale,
+    accent: 'amber',
+    detail: () => 'Review & cancel',
+  },
+  {
     key: 'cancelled',
     valueKey: 'cancelledOrders',
     icon: icons.cancel,
     accent: 'red',
+  },
+  {
+    key: 'rto_return',
+    valueKey: 'rtoReturnOrders',
+    icon: icons.rto,
+    accent: 'amber',
+    detail: (stats) => `${stats?.rtoDeliveredOrders ?? 0} returned · ${stats?.rtoInTransitOrders ?? 0} in transit`,
   },
 ];
 
@@ -635,6 +671,7 @@ export default function Dashboard() {
               value={stats?.[card.valueKey] ?? 0}
               icon={card.icon}
               accent={card.accent}
+              detail={card.detail ? card.detail(stats) : undefined}
               to={metric.to}
               onDownload={() => handleDownloadMetric(card.key)}
             />

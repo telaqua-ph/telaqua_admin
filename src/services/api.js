@@ -755,6 +755,10 @@ export async function getDashboardStats({ from, to } = {}) {
     // can be stale or omit older orders after a manual payment-status change.
     codPaidOrders: Number(data?.codPaidOrders || 0),
     rtoReturnOrders: Number(data?.rtoReturnOrders || 0),
+    rtoDeliveredOrders: data?.rtoDeliveredOrders == null ? null : Number(data.rtoDeliveredOrders),
+    rtoInTransitOrders: data?.rtoInTransitOrders == null ? null : Number(data.rtoInTransitOrders),
+    cancelledExcludesRto: Boolean(data?.cancelledExcludesRto),
+    staleCodOrders: data?.staleCodOrders == null ? null : Number(data.staleCodOrders),
     shipmentsCreated: Number(data?.shipmentsCreated || 0),
     cancelledOrders: Number(data?.cancelledOrders || 0),
     unseenOrders: Number(data?.unseenOrders || 0),

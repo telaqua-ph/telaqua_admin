@@ -14,6 +14,7 @@ export default function StatCard({
   value,
   icon,
   accent = 'orange',
+  detail,
   to,
   onDownload,
   downloadLabel = 'Download CSV',
@@ -32,6 +33,7 @@ export default function StatCard({
         <div className="stat-card__body">
           <p className="stat-card__title">{title}</p>
           <p className="stat-card__value">{value}</p>
+          {detail ? <p className="stat-card__detail">{detail}</p> : null}
         </div>
         {icon && <div className="stat-card__icon">{icon}</div>}
       </div>

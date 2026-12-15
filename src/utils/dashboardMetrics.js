@@ -35,7 +35,17 @@ function isCancelled(order) {
 // Shipments returning to origin (RTO in transit) or already returned are not
 // sales. Canonical fulfillment fields are preferred; raw carrier status is
 // included for older/Shipway rows that have not been normalized yet.
-function isRtoOrder(order) {
+/** RTO already back at the warehouse ("returned" / RTO Delivered). */
+export function isRtoReturnedOrder(order) {
+  if (!isRtoOrder(order)) return false;
+  return [order?.fulfillment_status, order?.fulfillmentStatus, order?.shipment_status, order?.shipmentStatus, order?.tracking_status, order?.trackingStatus]
+    .some((value) => {
+      const status = String(value || '').trim().toLowerCase();
+      return status === 'returned' || /rto delivered|returned|return delivered/.test(status);
+    });
+}
+
+export function isRtoOrder(order) {
   const statuses = [
     order?.fulfillment_status,
     order?.fulfillmentStatus,
@@ -55,6 +65,24 @@ function isRtoOrder(order) {
 // shipment event never promotes a New order into Devices Sold.
 function isConfirmedOrder(order) {
   return !isCancelled(order) && deriveOrderConfirmationStatus(order) === 'Confirmed';
+}
+
+/* Stale COD: confirmed, unpaid and never handed to the courier.
+ * TESTING: every such order placed on/after STALE_COD_FROM (1 Aug 2026, IST).
+ * To go back to "older than 30 days", set STALE_COD_FROM = null. */
+export const STALE_COD_FROM = '2026-08-01';
+export const STALE_COD_DAYS = 30;
+const NOT_SHIPPED = new Set(['', 'unfulfilled', 'ready_to_ship', 'shipment_created', 'pickup_requested', 'pickup_failed']);
+export function isStaleCodOrder(order, now = Date.now()) {
+  if (!isCodOrder(order) || !isPending(order) || isCancelled(order) || isRtoOrder(order)) return false;
+  if (deriveOrderConfirmationStatus(order) !== 'Confirmed') return false;
+  const created = new Date(order?.createdAt || order?.created_at || 0).getTime();
+  if (!created) return false;
+  if (STALE_COD_FROM) {
+    if (created < new Date(`${STALE_COD_FROM}T00:00:00+05:30`).getTime()) return false;
+  } else if (now - created < STALE_COD_DAYS * 24 * 60 * 60 * 1000) return false;
+  const fulfillment = String(order?.fulfillmentStatus || order?.fulfillment_status || '').trim().toLowerCase();
+  return NOT_SHIPPED.has(fulfillment);
 }
 
 export const DASHBOARD_METRICS = {
@@ -106,12 +134,18 @@ export const DASHBOARD_METRICS = {
       isCodOrder(o) && isPaid(o) && !isRtoOrder(o),
   },
   rto_return: {
-    title: 'RTO/Return Orders',
+    title: 'RTO / Returned',
     to: '/orders?metric=rto_return',
     filename: 'telaqua-rto-return-orders.csv',
     // Operational RTO/returns are counted regardless of their payment state.
     // Paid COD RTO/returns remain excluded from the COD Paid metric above.
     match: isRtoOrder,
+  },
+  stale_cod: {
+    title: STALE_COD_FROM ? 'Stale COD (since 1 Aug, not shipped)' : 'Stale COD (30+ days, not shipped)',
+    to: '/orders?metric=stale_cod',
+    filename: 'telaqua-stale-cod-orders.csv',
+    match: (o) => isStaleCodOrder(o),
   },
   confirmed_cod_payment_pending: {
     title: 'Confirmed COD – Payment Pending',
@@ -169,9 +203,8 @@ export const DASHBOARD_METRICS = {
     title: 'Cancelled Orders',
     to: '/orders?metric=cancelled',
     filename: 'telaqua-cancelled-orders.csv',
-    // Mirrors the merged dashboard count: cancellation evidence or the
-    // existing RTO/return shipment predicate, with no duplicate rows.
-    match: (o) => isCancelled(o) || isRtoOrder(o),
+    // Cancelled only. RTO / returned orders have their own card and list.
+    match: (o) => isCancelled(o) && !isRtoOrder(o),
   },
 };
 

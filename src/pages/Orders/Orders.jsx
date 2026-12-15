@@ -68,7 +68,7 @@ const SALES_METRICS = new Set([
   'shipments_created',
 ]);
 
-const OPERATIONAL_METRICS = new Set(['new', 'cod_paid', 'rto_return', 'cancelled']);
+const OPERATIONAL_METRICS = new Set(['new', 'cod_paid', 'rto_return', 'cancelled', 'stale_cod']);
 
 const SHIPMENT_FILTERS = [
   'All',
