@@ -631,12 +631,16 @@ export async function validatePromoCode(code) {
   return data?.promo || null;
 }
 
-export async function markCodPaymentPaid(id) {
+export async function updateCodPaymentStatus(id, status = 'Paid') {
   const data = await apiRequest(`/api/orders/${id}/cod-payment`, {
     method: 'PATCH',
-    body: {},
+    body: { status },
   });
   return normalizeOrder(unwrapItem(data)) || (await getOrderById(id));
+}
+
+export async function markCodPaymentPaid(id) {
+  return updateCodPaymentStatus(id, 'Paid');
 }
 
 export async function markSelectedCodPaymentsPaid(orderIds) {
@@ -866,10 +870,12 @@ export async function deleteProduct(id) {
 
 /** Manual shipment statuses the admin can set from the Orders list. */
 export const MANUAL_SHIPMENT_STATUS_OPTIONS = [
+  { value: 'unfulfilled', label: 'Unfulfilled' },
   { value: 'picked_up', label: 'Picked Up' },
   { value: 'in_transit', label: 'In-Transit' },
   { value: 'out_for_delivery', label: 'Out-for-Delivery' },
   { value: 'delivered', label: 'Delivered' },
+  { value: 'cancelled', label: 'Cancelled' },
   { value: 'rto_in_transit', label: 'RTO-In-Transit' },
   { value: 'rto_delivered', label: 'RTO-Delivered' },
 ];

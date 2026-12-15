@@ -15,6 +15,8 @@ import { addonSummary, isWebsiteAddon } from '../../components/SachetAddon';
 import AddCodOrderButton from '../../components/AddCodOrder/AddCodOrderButton';
 import StatusBadge from '../../components/StatusBadge/StatusBadge';
 import ShipmentStatusEditor from './ShipmentStatusEditor';
+import OrderStatusEditor from './OrderStatusEditor';
+import PaymentStatusEditor from './PaymentStatusEditor';
 import PromoCodeEditor from './PromoCodeEditor';
 import { exportOrdersToXlsx } from '../../utils/exportOrdersXlsx';
 import { paymentModeLabel } from '../../utils/paymentModeLabel';
@@ -858,8 +860,23 @@ export default function Orders() {
       key: 'orderConfirmationStatus',
       label: 'Order Status',
       render: (row) => (
-        <StatusBadge
-          status={deriveOrderConfirmationStatus(row)}
+        <OrderStatusEditor
+          order={row}
+          statusLabel={deriveOrderConfirmationStatus(row)}
+          disabled={bulkBusy}
+          onSaved={(updated, label) => {
+            if (updated?.id) {
+              setOrders((prev) =>
+                prev.map((o) => (String(o.id) === String(updated.id) ? { ...o, ...updated } : o))
+              );
+            }
+            setMessage(`Order status for ${row.orderNumber || row.id} updated to ${label}.`);
+            setError('');
+          }}
+          onError={(msg) => {
+            setError(msg);
+            setMessage('');
+          }}
         />
       ),
     },
@@ -880,7 +897,17 @@ export default function Orders() {
               : row.paymentStatusLabel || row.paymentStatus || '—';
         return (
         <div className="orders__customer">
-          <StatusBadge status={paymentLabel} />
+          <PaymentStatusEditor
+            order={row}
+            statusLabel={paymentLabel}
+            disabled={bulkBusy || !isCodOrder(row)}
+            onSaved={(updated, label) => {
+              if (updated?.id) setOrders((prev) => prev.map((o) => (String(o.id) === String(updated.id) ? { ...o, ...updated } : o)));
+              setMessage(`Payment status for ${row.orderNumber || row.id} updated to ${label}.`);
+              setError('');
+            }}
+            onError={(msg) => { setError(msg); setMessage(''); }}
+          />
           {!pendingCod && row.paymentMethod && row.paymentMethod !== (row.paymentStatusLabel || row.paymentStatus) ? (
             <span>{row.paymentMethod}</span>
           ) : null}
