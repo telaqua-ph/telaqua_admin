@@ -28,6 +28,7 @@ import { DASHBOARD_METRICS, filterOrdersByMetric, isDevicesSoldInDateRange } fro
 import {
   isOrderPaymentInDateRange,
   isOrderSoldInDateRange,
+  orderSaleDateInKolkata,
 } from '../../utils/orderDateRange';
 import {
   canCreateShipment,
@@ -88,6 +89,17 @@ const SHIPMENT_FILTERS = [
   'Returned',
   'Failed',
 ];
+
+/** The shipment label shown in the Shipment column; the filter matches this same label. */
+function shipmentLabel(order) {
+  return String(order?.shipmentStatusDisplay || fulfillmentListLabel(order) || '').trim();
+}
+
+/** Sale day (Purchased On for Offline Sold, else order day), then the real creation time. */
+function orderSortKey(order) {
+  const created = Date.parse(order?.createdAt || '') || 0;
+  return `${orderSaleDateInKolkata(order) || ''}|${String(created).padStart(15, '0')}`;
+}
 
 function orderKey(orderOrId) {
   if (orderOrId && typeof orderOrId === 'object') {
@@ -161,7 +173,7 @@ export default function Orders() {
       status && ORDER_CONFIRMATION_FILTERS.includes(status) ? status : 'All'
     );
 
-    if (shipment && SHIPMENT_FILTERS.includes(shipment)) {
+    if (shipment) {
       setShipmentFilter(shipment);
     }
 
@@ -234,7 +246,7 @@ export default function Orders() {
       const matchesProduct = productFilter === 'All' || order.productSku === productFilter;
       let matchesShipment = true;
       if (shipmentFilter !== 'All') {
-        matchesShipment = fulfillmentListLabel(order) === shipmentFilter;
+        matchesShipment = shipmentLabel(order) === shipmentFilter;
       }
 
       // Revenue received is listed by order date (cash collected later
@@ -272,8 +284,19 @@ export default function Orders() {
 
     list = [...list].sort((a, b) => {
       const dir = sortDir === 'asc' ? 1 : -1;
-      const av = (sortKey === 'createdAt' ? a.orderDate : a[sortKey]) ?? a.createdAt ?? '';
-      const bv = (sortKey === 'createdAt' ? b.orderDate : b[sortKey]) ?? b.createdAt ?? '';
+      let av;
+      let bv;
+      if (sortKey === 'createdAt') {
+        av = orderSortKey(a);
+        bv = orderSortKey(b);
+      } else if (sortKey === 'total') {
+        // Totals arrive from MySQL DECIMAL as text: compare them as numbers.
+        av = Number(a.total) || 0;
+        bv = Number(b.total) || 0;
+      } else {
+        av = String(a[sortKey] ?? '');
+        bv = String(b[sortKey] ?? '');
+      }
       if (av === bv) return 0;
       return av > bv ? dir : -dir;
     });
@@ -295,6 +318,15 @@ export default function Orders() {
     dateFrom,
     dateTo,
   ]);
+
+  const shipmentOptions = useMemo(() => {
+    const extra = new Set();
+    orders.forEach((order) => {
+      const label = shipmentLabel(order);
+      if (label && !SHIPMENT_FILTERS.includes(label)) extra.add(label);
+    });
+    return [...SHIPMENT_FILTERS, ...[...extra].sort()];
+  }, [orders]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -1131,7 +1163,7 @@ export default function Orders() {
               </button>
             </>
           )}
-          {metricFilter === 'new' || unseenOnly || SALES_METRICS.has(metricFilter) ? (
+          {metricFilter || unseenOnly ? (
             <button
               type="button"
               className="orders__clear-selection"
@@ -1274,7 +1306,11 @@ export default function Orders() {
             <select
               className="toolbar__select"
               value={paymentFilter}
-              onChange={(e) => setPaymentFilter(e.target.value)}
+              onChange={(e) => {
+                // A dropdown choice replaces a dashboard-card filter (e.g. ?metric=rto_return).
+                setMetricFilter('');
+                setPaymentFilter(e.target.value);
+              }}
               disabled={bulkBusy}
             >
               <option value="All">All payments</option>
@@ -1288,7 +1324,11 @@ export default function Orders() {
             <select
               className="toolbar__select"
               value={productFilter}
-              onChange={(e) => setProductFilter(e.target.value)}
+              onChange={(e) => {
+                // A dropdown choice replaces a dashboard-card filter (e.g. ?metric=rto_return).
+                setMetricFilter('');
+                setProductFilter(e.target.value);
+              }}
               disabled={bulkBusy}
               aria-label="Filter by product"
             >
@@ -1300,7 +1340,11 @@ export default function Orders() {
             <select
               className="toolbar__select"
               value={paymentModeFilter}
-              onChange={(e) => setPaymentModeFilter(e.target.value)}
+              onChange={(e) => {
+                // A dropdown choice replaces a dashboard-card filter (e.g. ?metric=rto_return).
+                setMetricFilter('');
+                setPaymentModeFilter(e.target.value);
+              }}
               disabled={bulkBusy}
             >
               <option value="All">All payment modes</option>
@@ -1312,10 +1356,14 @@ export default function Orders() {
             <select
               className="toolbar__select"
               value={shipmentFilter}
-              onChange={(e) => setShipmentFilter(e.target.value)}
+              onChange={(e) => {
+                // A dropdown choice replaces a dashboard-card filter (e.g. ?metric=rto_return).
+                setMetricFilter('');
+                setShipmentFilter(e.target.value);
+              }}
               disabled={bulkBusy}
             >
-              {SHIPMENT_FILTERS.map((status) => (
+              {shipmentOptions.map((status) => (
                 <option key={status} value={status}>
                   {status === 'All' ? 'All shipments' : status}
                 </option>
