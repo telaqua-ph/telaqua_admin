@@ -70,7 +70,7 @@ function isConfirmedOrder(order) {
 /* Stale COD: confirmed, unpaid and never handed to the courier.
  * TESTING: every such order placed on/after STALE_COD_FROM (1 Aug 2026, IST).
  * To go back to "older than 30 days", set STALE_COD_FROM = null. */
-export const STALE_COD_FROM = '2026-08-01';
+export const STALE_COD_FROM = null;
 export const STALE_COD_DAYS = 30;
 const NOT_SHIPPED = new Set(['', 'unfulfilled', 'ready_to_ship', 'shipment_created', 'pickup_requested', 'pickup_failed']);
 export function isStaleCodOrder(order, now = Date.now()) {
