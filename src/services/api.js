@@ -270,8 +270,9 @@ export function normalizeOrder(order) {
       ['cancelled', 'canceled'].includes(String(order.order_status || order.status || '').trim().toLowerCase()),
     date: purchasedDateLabel || formatDateTime(order.created_at || order.date),
     orderedDate: purchasedDateLabel || formatDatePart(order.created_at || order.date),
-    // Purchased On is a calendar date; no purchase time was recorded.
-    orderedTime: purchasedOn ? '' : formatTimePart(order.created_at || order.date),
+    // Purchased On is the business date, while created_at is the actual time
+    // the order was entered. Show that entry time for Offline Sold too.
+    orderedTime: formatTimePart(order.created_at || order.date),
     orderDate: purchasedOn ? `${purchasedOn}T00:00:00+05:30` : order.created_at || null,
     createdAt: order.created_at || null,
     updatedAt: order.updated_at || null,

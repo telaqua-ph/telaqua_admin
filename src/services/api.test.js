@@ -17,7 +17,7 @@ test('order displays use Purchased On and refresh after a correction without cha
     const order = normalizeOrder(raw);
     assert.equal(order.orderedDate, '08 Aug 2026');
     assert.equal(order.date, '08 Aug 2026');
-    assert.equal(order.orderedTime, '');
+    assert.ok(order.orderedTime);
     assert.equal(order.createdAt, raw.created_at);
     assert.equal(order.orderDate, '2026-08-08T00:00:00+05:30');
     assert.equal(order.total, 1499);
