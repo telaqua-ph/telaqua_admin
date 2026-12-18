@@ -80,7 +80,9 @@ export default function AddCodOrderButton({ onCreated, disabled = false, showOff
   const referenceInvalid = isPrepaid && cleanReference !== '' && !PAYMENT_REFERENCE.test(cleanReference);
 
   const openModal = () => {
-    setForm({ ...emptyCodForm, paid_on: todayLocal() });
+    // Default a newly entered offline sale to today, while still allowing
+    // administrators to select an earlier Purchased On date when needed.
+    setForm({ ...emptyCodForm, purchased_on: todayLocal(), paid_on: todayLocal() });
     setAddon(emptyAddon);
     setError('');
     setPromo(null);
